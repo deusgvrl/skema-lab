@@ -37,9 +37,9 @@ final class RecentlyDeletedViewModel {
     }
 
     func recover(_ setup: Setup) {
-        storageController.recover(setup)
+        let isSaved = storageController.recover(setup)
         load()
-        lastRecovered = setup
+        lastRecovered = isSaved ? setup : nil
     }
 
     func dismissRecovered() {
