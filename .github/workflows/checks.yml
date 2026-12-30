@@ -1,0 +1,56 @@
+name: Checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+# The rule on dev requires these jobs by name. If you rename a job, change the rule too.
+jobs:
+  swiftlint:
+    name: SwiftLint
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the pinned SwiftLint
+        run: ./scripts/setup.sh
+      - name: Lint
+        run: .tools/swiftlint lint --reporter github-actions-logging
+
+  test:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # The runner has no iOS 27.3 simulator, so Xcode and the simulator both use 27.2.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the app and run all tests
+        run: |
+          xcodebuild test \
+            -project "Skema Photo.xcodeproj" \
+            -scheme "Final Challenge App" \
+            -destination "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+      - name: Show the test totals
+        if: always()
+        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Tests.xcresult"
+      - name: Keep the test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/Tests.xcresult
+          retention-days: 7
