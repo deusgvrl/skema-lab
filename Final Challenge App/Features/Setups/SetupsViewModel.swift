@@ -89,8 +89,8 @@ final class SetupsViewModel {
             storageController.deleteSetup(setup)
             lastDeleted = nil
         } else {
-            storageController.moveToRecentlyDeleted(setup, at: now())
-            lastDeleted = setup
+            let isSaved = storageController.moveToRecentlyDeleted(setup, at: now())
+            lastDeleted = isSaved ? setup : nil
         }
         setupPendingDelete = nil
         fetchSetups()

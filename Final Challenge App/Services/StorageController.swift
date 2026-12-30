@@ -9,9 +9,14 @@ final class StorageController {
 
     let container: ModelContainer
     let context: ModelContext
+    /// Tells the user about a failed save. It receives the action that tries the save again.
+    private let onSaveFailed: (_ tryAgain: @escaping () -> Void) -> Void
 
     /// `url` stores the data in that file instead of the default one (tests that need a store on disk).
-    init(inMemory: Bool = false, url: URL? = nil) {
+    /// `onSaveFailed` replaces the alert (tests that count failed saves).
+    init(inMemory: Bool = false, url: URL? = nil,
+         onSaveFailed: ((_ tryAgain: @escaping () -> Void) -> Void)? = nil) {
+        self.onSaveFailed = onSaveFailed ?? { SaveFailedAlert.shared.show(tryAgain: $0) }
         do {
             let schema = Schema([Setup.self, Equipment.self, ReferenceImage.self])
             let config = url.map { ModelConfiguration(schema: schema, url: $0) }
@@ -56,14 +61,18 @@ final class StorageController {
     }
 
     /// Hides a setup in Recently Deleted. Its data stays until `purgeExpiredSetups` removes it.
-    func moveToRecentlyDeleted(_ setup: Setup, at date: Date) {
+    /// Returns whether the change was saved.
+    @discardableResult
+    func moveToRecentlyDeleted(_ setup: Setup, at date: Date) -> Bool {
         setup.deletedDate = date
-        save()
+        return save()
     }
 
-    func recover(_ setup: Setup) {
+    /// Returns whether the change was saved.
+    @discardableResult
+    func recover(_ setup: Setup) -> Bool {
         setup.deletedDate = nil
-        save()
+        return save()
     }
 
     func fetchRecentlyDeleted() -> [Setup] {
@@ -117,11 +126,17 @@ final class StorageController {
         }
     }
 
-    func save() {
+    /// Saves, and tells the user if it fails. Returns whether it worked.
+    /// After a failure the changes stay in memory, so the next save tries them again.
+    @discardableResult
+    func save() -> Bool {
         do {
             try trySave()
+            return true
         } catch {
             print("Failed to save context: \(error.localizedDescription)")
+            onSaveFailed { self.save() }
+            return false
         }
     }
 }
