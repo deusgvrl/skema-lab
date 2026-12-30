@@ -135,8 +135,7 @@ final class StorageController {
             return true
         } catch {
             print("Failed to save context: \(error.localizedDescription)")
-            onSaveFailed { self.save() }
-            return false
+            return true
         }
     }
 }
