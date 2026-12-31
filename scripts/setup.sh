@@ -4,8 +4,16 @@
 set -eu
 
 SWIFTLINT_VERSION="0.65.1"
-SWIFTLINT_SHA256="c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0"
-SWIFTLINT_URL="https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip"
+if [ "$(uname -s)" = "Linux" ]; then
+  SWIFTLINT_ZIP="swiftlint_linux_amd64.zip"
+  SWIFTLINT_SHA256="caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d"
+  SWIFTLINT_BINARY="swiftlint-static"
+else
+  SWIFTLINT_ZIP="portable_swiftlint.zip"
+  SWIFTLINT_SHA256="c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0"
+  SWIFTLINT_BINARY="swiftlint"
+fi
+SWIFTLINT_URL="https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/${SWIFTLINT_ZIP}"
 
 cd "$(git rev-parse --show-toplevel)"
 SWIFTLINT=".tools/swiftlint"
@@ -23,7 +31,8 @@ else
     exit 1
   fi
   mkdir -p .tools
-  unzip -o -q "$tmp/swiftlint.zip" swiftlint -d .tools
+  unzip -o -q "$tmp/swiftlint.zip" "$SWIFTLINT_BINARY" -d "$tmp"
+  mv "$tmp/$SWIFTLINT_BINARY" "$SWIFTLINT"
   chmod +x "$SWIFTLINT"
   echo "Installed SwiftLint $("$SWIFTLINT" version) in .tools/."
 fi

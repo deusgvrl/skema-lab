@@ -14,8 +14,7 @@ concurrency:
 jobs:
   swiftlint:
     name: SwiftLint
-    # SwiftLint needs no Xcode 27, and the xcode-27 Macs can have a long queue.
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
