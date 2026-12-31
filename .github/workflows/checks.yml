@@ -14,7 +14,7 @@ concurrency:
 jobs:
   swiftlint:
     name: SwiftLint
-    runs-on: xcode-27
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
