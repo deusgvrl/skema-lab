@@ -18,13 +18,12 @@ final class ProjectDetailsViewModel {
     private(set) var savedClients: [String] = []
     var isSaveFailedAlertPresented = false
 
-    init(storageController: StorageController? = nil,
+    init(storageController: StorageController,
          now: @escaping () -> Date = { Date() },
          saveChanges: (() throws -> Void)? = nil) {
-        self.storageController = storageController ?? StorageController.shared
+        self.storageController = storageController
         self.now = now
-        let storage = self.storageController
-        self.saveChanges = saveChanges ?? { try storage.trySave() }
+        self.saveChanges = saveChanges ?? { try storageController.trySave() }
     }
 
     /// A name with only spaces or new lines counts as empty.

@@ -2,13 +2,17 @@ import SwiftUI
 
 /// Saved setups, by month or by client (Sketch R01, R01b, R01f, R01q, R01v, R01z · A10-13).
 struct SetupsView: View {
-    @State private var viewModel = SetupsViewModel()
+    @State private var viewModel: SetupsViewModel
     @State private var reviewViewModel: ReviewViewModel?
     @State private var isShowingRecentlyDeleted = false
     @FocusState private var isSearchFocused: Bool
     @ScaledMetric(relativeTo: .title2) private var bottomControlSize: CGFloat = 48
 
     private let gridColumns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
+
+    init(storageController: StorageController) {
+        _viewModel = State(initialValue: SetupsViewModel(storageController: storageController))
+    }
 
     var body: some View {
         @Bindable var viewModel = viewModel
@@ -32,7 +36,7 @@ struct SetupsView: View {
                 }
             }
             .navigationDestination(for: Setup.self) { selectedSetup in
-                SetupDetailView(setup: selectedSetup)
+                SetupDetailView(setup: selectedSetup, storageController: viewModel.storageController)
             }
             .fullScreenCover(item: $reviewViewModel) { reviewModel in
                 NavigationStack {
@@ -47,12 +51,12 @@ struct SetupsView: View {
                 }
             }
             .navigationDestination(isPresented: $viewModel.isShowingScan) {
-                ScanView(onDismissToSetups: {
+                ScanView(storageController: viewModel.storageController, onDismissToSetups: {
                     viewModel.isShowingScan = false
                 })
             }
             .navigationDestination(isPresented: $isShowingRecentlyDeleted) {
-                RecentlyDeletedView()
+                RecentlyDeletedView(storageController: viewModel.storageController)
             }
             .onAppear {
                 viewModel.fetchSetups()
@@ -335,7 +339,9 @@ private struct LightStandGlyph: Shape {
 }
 
 #Preview {
-    SetupsView()
+    if let storageController = try? StorageController.open(inMemory: true) {
+        SetupsView(storageController: storageController)
+    }
 }
 
 enum SetupsGrouping {

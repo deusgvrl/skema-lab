@@ -2,9 +2,13 @@ import SwiftUI
 
 /// Setups deleted in the last 30 days, with Recover (A10-95, Sketch R17 / Light · R17).
 struct RecentlyDeletedView: View {
-    @State private var viewModel = RecentlyDeletedViewModel()
+    @State private var viewModel: RecentlyDeletedViewModel
     /// How long the "Setup recovered" toast stays before it goes away on its own.
     private let recoveredToastSeconds = 3
+
+    init(storageController: StorageController) {
+        _viewModel = State(initialValue: RecentlyDeletedViewModel(storageController: storageController))
+    }
 
     private var subtitle: String {
         viewModel.setups.count == 1 ? "1 setup" : "\(viewModel.setups.count) setups"
@@ -95,5 +99,7 @@ struct RecentlyDeletedView: View {
 }
 
 #Preview {
-    NavigationStack { RecentlyDeletedView() }
+    if let storageController = try? StorageController.open(inMemory: true) {
+        NavigationStack { RecentlyDeletedView(storageController: storageController) }
+    }
 }

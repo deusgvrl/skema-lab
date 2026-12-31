@@ -22,9 +22,9 @@ struct ScanView: View {
     @State private var isCoaching = false
     var onDismissToSetups: (() -> Void)?
 
-    init(viewModel: ScanViewModel = ScanViewModel(),
+    init(storageController: StorageController,
          onDismissToSetups: (() -> Void)? = nil) {
-        _viewModel = State(initialValue: viewModel)
+        _viewModel = State(initialValue: ScanViewModel(storageController: storageController))
         self.onDismissToSetups = onDismissToSetups
     }
 

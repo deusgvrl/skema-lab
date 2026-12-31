@@ -3,6 +3,8 @@ import TipKit
 
 @main struct MyApp: App {
 
+    @State private var launch = LaunchViewModel()
+
     init() {
         try? Tips.configure([
             .displayFrequency(.immediate),
@@ -12,11 +14,7 @@ import TipKit
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .task {
-                    // Setups past their 30 days are removed on the first launch after their last day.
-                    StorageController.shared.purgeExpiredSetups(now: Date())
-                }
+            ContentView(launch: launch)
         }
     }
 }

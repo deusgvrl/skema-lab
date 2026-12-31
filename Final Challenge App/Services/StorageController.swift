@@ -5,27 +5,28 @@ import Foundation
 /// The only place that talks to SwiftData. ViewModels read and write through this.
 @MainActor
 final class StorageController {
-    static let shared = StorageController()
-
     let container: ModelContainer
     let context: ModelContext
     /// Tells the user about a failed save. It receives the action that tries the save again.
     private let onSaveFailed: (_ tryAgain: @escaping () -> Void) -> Void
 
-    /// `url` stores the data in that file instead of the default one (tests that need a store on disk).
     /// `onSaveFailed` replaces the alert (tests that count failed saves).
-    init(inMemory: Bool = false, url: URL? = nil,
-         onSaveFailed: ((_ tryAgain: @escaping () -> Void) -> Void)? = nil) {
+    init(container: ModelContainer, onSaveFailed: ((_ tryAgain: @escaping () -> Void) -> Void)? = nil) {
+        self.container = container
+        self.context = container.mainContext
         self.onSaveFailed = onSaveFailed ?? { SaveFailedAlert.shared.show(tryAgain: $0) }
-        do {
-            let schema = Schema([Setup.self, Equipment.self, ReferenceImage.self])
-            let config = url.map { ModelConfiguration(schema: schema, url: $0) }
-                ?? ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
-            self.container = try ModelContainer(for: schema, configurations: [config])
-            self.context = container.mainContext
-        } catch {
-            fatalError("Failed to initialize SwiftData ModelContainer: \(error.localizedDescription)")
-        }
+    }
+
+    static func open(inMemory: Bool = false, url: URL? = nil) throws -> StorageController {
+        StorageController(container: try makeContainer(inMemory: inMemory, url: url))
+    }
+
+    /// `url` stores the data in that file instead of the default one (tests that need a store on disk).
+    static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
+        let schema = Schema([Setup.self, Equipment.self, ReferenceImage.self])
+        let config = url.map { ModelConfiguration(schema: schema, url: $0) }
+            ?? ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        return try ModelContainer(for: schema, configurations: [config])
     }
 
     func fetchAllSetups() -> [Setup] {

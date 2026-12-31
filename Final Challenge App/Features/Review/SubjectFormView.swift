@@ -123,5 +123,11 @@ struct SubjectFormView: View {
 }
 
 #Preview {
-    SubjectFormView(viewModel: ReviewViewModel(), undoManager: nil, isReadOnly: true)
+    if let storageController = try? StorageController.open(inMemory: true) {
+        SubjectFormView(
+            viewModel: ReviewViewModel(storageController: storageController),
+            undoManager: nil,
+            isReadOnly: true
+        )
+    }
 }

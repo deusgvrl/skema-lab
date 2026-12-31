@@ -42,10 +42,10 @@ final class SetupsViewModel {
     @ObservationIgnored let storageController: StorageController
     @ObservationIgnored private let now: () -> Date
 
-    init(storageController: StorageController? = nil,
+    init(storageController: StorageController,
          now: @escaping () -> Date = { Date() }) {
         self.now = now
-        self.storageController = storageController ?? StorageController.shared
+        self.storageController = storageController
         self.fetchSetups()
     }
 

@@ -15,10 +15,10 @@ final class RecentlyDeletedViewModel {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
 
-    init(storageController: StorageController? = nil,
+    init(storageController: StorageController,
          now: @escaping () -> Date = { Date() },
          calendar: Calendar = .current) {
-        self.storageController = storageController ?? StorageController.shared
+        self.storageController = storageController
         self.now = now
         self.calendar = calendar
     }
