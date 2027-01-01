@@ -19,7 +19,7 @@ struct EquipmentFormViewModelTests {
         let storage = StorageController(inMemory: true)
         let setup = Setup(setupName: "Form Validation Test")
         storage.addSetup(setup)
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
 
         let formVM = EquipmentFormViewModel(editingNodeId: nil, reviewViewModel: reviewVM)
 
@@ -47,7 +47,7 @@ struct EquipmentFormViewModelTests {
         setup.nodes.append(existingNode)
         storage.addSetup(setup)
 
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
         let formVM = EquipmentFormViewModel(editingNodeId: existingNode.id, reviewViewModel: reviewVM)
 
         #expect(formVM.isEditing == true)
@@ -63,7 +63,7 @@ struct EquipmentFormViewModelTests {
         let setup = Setup(setupName: "Save New Node Test")
         storage.addSetup(setup)
 
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
         let formVM = EquipmentFormViewModel(editingNodeId: nil, reviewViewModel: reviewVM)
 
         formVM.category = .camera
@@ -87,7 +87,7 @@ struct EquipmentFormViewModelTests {
         let storage = StorageController(inMemory: true)
         let setup = Setup(setupName: "Label Test")
         storage.addSetup(setup)
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
         let formVM = EquipmentFormViewModel(editingNodeId: nil, reviewViewModel: reviewVM)
         formVM.name = "Profoto D2"
 
@@ -112,7 +112,7 @@ struct EquipmentFormViewModelTests {
         setup.nodes.append(node)
         storage.addSetup(setup)
 
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
         let formVM = EquipmentFormViewModel(editingNodeId: node.id, reviewViewModel: reviewVM)
 
         formVM.name = "Updated Light Name"
@@ -133,7 +133,7 @@ struct EquipmentFormViewModelTests {
         setup.nodes.append(node)
         storage.addSetup(setup)
 
-        let reviewVM = ReviewViewModel(setup: setup)
+        let reviewVM = ReviewViewModel(setup: setup, storageController: storage)
         let formVM = EquipmentFormViewModel(editingNodeId: node.id, reviewViewModel: reviewVM)
 
         var completionCalled = false

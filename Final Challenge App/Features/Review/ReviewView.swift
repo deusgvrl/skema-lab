@@ -140,6 +140,7 @@ struct ReviewView: View {
         .navigationDestination(isPresented: $navigateToProjectDetails) {
             ProjectDetailsView(
                 setup: viewModel.draftSetup,
+                storageController: viewModel.storageController,
                 isPresentedModally: false,
                 onDismissToSetups: onDismissToSetups
             )
@@ -282,7 +283,9 @@ struct ReviewView: View {
 }
 
 #Preview {
-    NavigationStack {
-        ReviewView(isFromScanScreen: true, viewModel: ReviewViewModel())
+    if let storageController = try? StorageController.open(inMemory: true) {
+        NavigationStack {
+            ReviewView(isFromScanScreen: true, viewModel: ReviewViewModel(storageController: storageController))
+        }
     }
 }

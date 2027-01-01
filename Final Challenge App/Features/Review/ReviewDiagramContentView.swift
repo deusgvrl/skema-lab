@@ -146,10 +146,12 @@ struct ReviewEditModeTip: Tip {
 }
 
 #Preview {
-    ReviewDiagramContentView(
-        viewModel: ReviewViewModel(),
-        selectedNodeId: .constant(nil),
-        onNodeTap: { _ in },
-        onSubjectTap: {}
-    )
+    if let storageController = try? StorageController.open(inMemory: true) {
+        ReviewDiagramContentView(
+            viewModel: ReviewViewModel(storageController: storageController),
+            selectedNodeId: .constant(nil),
+            onNodeTap: { _ in },
+            onSubjectTap: {}
+        )
+    }
 }

@@ -92,11 +92,11 @@ final class ScanViewModel {
     init(
         makeScan: (() -> ScanSession)? = nil,
         camera: any CameraPermission = SystemCameraPermission(),
-        storageController: StorageController? = nil
+        storageController: StorageController
     ) {
         self.makeScan = makeScan ?? { ScanSession() }
         self.cameraPermission = camera
-        self.storageController = storageController ?? StorageController.shared
+        self.storageController = storageController
     }
 
     /// The floor's height: ARKit's floor. Nil until it is found.

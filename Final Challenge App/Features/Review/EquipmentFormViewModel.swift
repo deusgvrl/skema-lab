@@ -235,7 +235,7 @@ final class EquipmentFormViewModel {
         let oldNodes = reviewViewModel.nodes
         reviewViewModel.nodes.removeAll { $0.id == id }
         reviewViewModel.applyStateChange(oldNodes: oldNodes, undoManager: undoManager)
-        StorageController.shared.save()
+        reviewViewModel.storageController.save()
         completion()
     }
 

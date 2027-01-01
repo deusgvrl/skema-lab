@@ -33,7 +33,7 @@ struct SetupDetailView: View {
         return 1.0 - (progress * 0.1)
     }
 
-    init(setup: Setup, storageController: StorageController? = nil) {
+    init(setup: Setup, storageController: StorageController) {
         self._viewModel = State(initialValue: SetupDetailViewModel(
             setup: setup,
             storageController: storageController
@@ -122,7 +122,11 @@ struct SetupDetailView: View {
         }
         .sheet(isPresented: $viewModel.isEditingProjectDetails) {
             NavigationStack {
-                ProjectDetailsView(setup: viewModel.setup, isPresentedModally: true)
+                ProjectDetailsView(
+                    setup: viewModel.setup,
+                    storageController: viewModel.storageController,
+                    isPresentedModally: true
+                )
                     .environment(\.setupSavedAction, nil)
             }
         }
@@ -263,5 +267,7 @@ private extension SetupDetailView {
 }
 
 #Preview {
-    SetupDetailView(setup: Setup())
+    if let storageController = try? StorageController.open(inMemory: true) {
+        SetupDetailView(setup: Setup(), storageController: storageController)
+    }
 }

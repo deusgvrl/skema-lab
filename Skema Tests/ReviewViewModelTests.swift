@@ -23,7 +23,7 @@ struct ReviewViewModelTests {
         setup.nodes.append(light)
         storage.addSetup(setup)
 
-        let viewModel = ReviewViewModel(setup: setup)
+        let viewModel = ReviewViewModel(setup: setup, storageController: storage)
 
         #expect(viewModel.draftSetup.setupName == "Studio A")
         #expect(viewModel.nodes.count == 1)
@@ -76,7 +76,7 @@ struct ReviewViewModelTests {
         let setup = Setup(setupName: "Undo Test")
         storage.addSetup(setup)
 
-        let viewModel = ReviewViewModel(setup: setup)
+        let viewModel = ReviewViewModel(setup: setup, storageController: storage)
         let undoManager = UndoManager()
 
         let item = Equipment(category: .light, label: "E1", name: "Rim Light", role: "Back")

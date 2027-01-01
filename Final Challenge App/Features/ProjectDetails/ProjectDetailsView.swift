@@ -26,13 +26,13 @@ struct ProjectDetailsView: View {
     }
 
     init(setup: Setup,
+         storageController: StorageController,
          isPresentedModally: Bool = false,
-         onDismissToSetups: (() -> Void)? = nil,
-         viewModel: ProjectDetailsViewModel = ProjectDetailsViewModel()) {
+         onDismissToSetups: (() -> Void)? = nil) {
         self.setup = setup
         self.isPresentedModally = isPresentedModally
         self.onDismissToSetups = onDismissToSetups
-        _viewModel = State(initialValue: viewModel)
+        _viewModel = State(initialValue: ProjectDetailsViewModel(storageController: storageController))
     }
 
     var body: some View {
@@ -164,7 +164,12 @@ private struct DetailsRow<Field: View>: View {
 }
 
 #Preview {
-    NavigationStack {
-        ProjectDetailsView(setup: Setup(setupName: "Skincare / soft daylight", client: "Aesop"))
+    if let storageController = try? StorageController.open(inMemory: true) {
+        NavigationStack {
+            ProjectDetailsView(
+                setup: Setup(setupName: "Skincare / soft daylight", client: "Aesop"),
+                storageController: storageController
+            )
+        }
     }
 }

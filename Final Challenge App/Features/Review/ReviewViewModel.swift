@@ -15,11 +15,10 @@ final class ReviewViewModel: Identifiable {
     /// View mode (Next, pencil) vs edit mode (undo/redo, ✓, +) — Sketch R04 / R04m.
     var isEditingDiagram = false
 
-    @ObservationIgnored private let storageController: StorageController
+    @ObservationIgnored let storageController: StorageController
 
-    init(setup: Setup? = nil, storageController: StorageController? = nil) {
-        let storage = storageController ?? StorageController.shared
-        self.storageController = storageController ?? StorageController.shared
+    init(setup: Setup? = nil, storageController: StorageController) {
+        self.storageController = storageController
 
         if let existingSetup = setup {
             // It receives the setup passed from LoadingPageView!
@@ -27,7 +26,7 @@ final class ReviewViewModel: Identifiable {
             self.nodes = existingSetup.nodes
         } else {
             let newSetup = Setup(setupName: "New Setup")
-            storage.addSetup(newSetup)
+            storageController.addSetup(newSetup)
             self.draftSetup = newSetup
             self.nodes = []
         }

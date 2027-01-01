@@ -10,7 +10,7 @@ import PhotosUI
 final class SetupDetailViewModel {
     let setup: Setup
     let reviewViewModel: ReviewViewModel
-    @ObservationIgnored private let storageController: StorageController
+    @ObservationIgnored let storageController: StorageController
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let pdfRenderer: PDFRenderer
 
@@ -41,16 +41,15 @@ final class SetupDetailViewModel {
 
     init(
         setup: Setup,
-        storageController: StorageController? = nil,
+        storageController: StorageController,
         now: @escaping () -> Date = { Date() },
         pdfRenderer: PDFRenderer = PDFRenderer()
     ) {
         self.pdfRenderer = pdfRenderer
-        let storage = storageController ?? StorageController.shared
         self.now = now
         self.setup = setup
-        self.storageController = storage
-        self.reviewViewModel = ReviewViewModel(setup: setup, storageController: storage)
+        self.storageController = storageController
+        self.reviewViewModel = ReviewViewModel(setup: setup, storageController: storageController)
         self.loadReferenceImages()
     }
 
