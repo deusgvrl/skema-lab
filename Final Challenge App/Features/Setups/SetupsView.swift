@@ -98,7 +98,7 @@ struct SetupsView: View {
         if viewModel.showsEmptyState {
             SetupsEmptyStateView()
         } else if viewModel.showsNoResults {
-            ContentUnavailableView.search(text: viewModel.searchText)
+            EmptyStateView("No Results for “\(viewModel.searchText)”", systemImage: "magnifyingglass")
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
@@ -190,23 +190,10 @@ struct SetupsView: View {
 
 private struct SetupsEmptyStateView: View {
     var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text("No Setups Yet")
-                    .font(.title2.bold())
-                    .foregroundStyle(DesignTokens.textPrimary)
-            } icon: {
-                LightStandGlyph()
-                    .stroke(DesignTokens.textSecondary, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-                    .frame(width: 40, height: 52)
-            }
-        } description: {
-            Text("""
-                Scan your first lighting setup. Its diagram, equipment and reference photos \
-                are saved here, so you can set it up again next time.
-                """)
-            .font(.subheadline)
-            .foregroundStyle(DesignTokens.textSecondary)
+        EmptyStateView("No Setups Yet") {
+            LightStandGlyph()
+                .stroke(DesignTokens.textSecondary, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+                .frame(width: 40, height: 52)
         }
     }
 }

@@ -9,3 +9,13 @@ excluded:
 
 # The hook may pass only excluded files (for example MeasureKit); that is not an error.
 allow_zero_lintable_files: true
+
+custom_rules:
+  empty_state_title_only:
+    name: "Empty state has only a title"
+    regex: '\bContentUnavailableView\b'
+    excluded:
+      - "Final Challenge App/Shared/EmptyStateView\\.swift"
+    match_kinds: [identifier, typeidentifier]
+    message: "Use EmptyStateView. An empty state shows an icon and a title, with no subtitle."
+    severity: error
