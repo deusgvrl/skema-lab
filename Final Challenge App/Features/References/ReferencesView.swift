@@ -119,14 +119,7 @@ struct ReferencesView: View {
     }
 
     private var referencesEmptyState: some View {
-        ContentUnavailableView {
-            Label("No References Yet", systemImage: "photo")
-        } description: {
-            Text("""
-            Add photos from the shoot, like the final shot or the set, \
-            so you can match this setup next time. Tap + to add one.
-            """)
-        }
+        EmptyStateView("No References Yet", systemImage: "photo")
     }
 
     @ViewBuilder

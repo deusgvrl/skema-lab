@@ -20,11 +20,7 @@ struct RecentlyDeletedView: View {
                 .ignoresSafeArea()
 
             if viewModel.showsEmptyState {
-                ContentUnavailableView(
-                    "No Recently Deleted Setups",
-                    systemImage: "trash",
-                    description: Text("Deleted setups stay here for \(RecentlyDeleted.keepDays) days.")
-                )
+                EmptyStateView("No Recently Deleted Setups", systemImage: "trash")
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
@@ -42,7 +38,7 @@ struct RecentlyDeletedView: View {
             }
         }
         .navigationTitle("Recently Deleted")
-        .navigationSubtitle(subtitle)
+        .navigationSubtitle(viewModel.showsEmptyState ? "" : subtitle)
         .toolbarTitleDisplayMode(.inline)
         .onAppear { viewModel.load() }
         .overlay(alignment: .bottom) {
